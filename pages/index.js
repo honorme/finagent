@@ -268,7 +268,7 @@ function WelcomeScreen({ onEnter }) {
         </div>
 
         {/* Feature grid */}
-        <div className="welcome-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, width: "100%", marginBottom: 44 }}>
+        <div className="welcome-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, width: "100%", marginBottom: 44, animationDelay: "0.28s" }}>
           {features.map((f, i) => (
             <div key={f.label} className="feature-card" style={{ animationDelay: `${0.1 + i * 0.07}s` }}>
               <div style={{ fontFamily: "Geist Mono, monospace", fontSize: 16, color: "var(--accent)", marginBottom: 6 }}>{f.icon}</div>
@@ -318,6 +318,7 @@ function WelcomeScreen({ onEnter }) {
 // ─── Main component ───────────────────────────────────────────────────────────
 export default function Home() {
   const [showWelcome, setShowWelcome] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sessions, setSessions] = useState([]);
   const [activeId, setActiveId] = useState(null);
   const [input, setInput] = useState("");
@@ -486,6 +487,7 @@ export default function Home() {
       <Head>
         <title>FinAgent — Financial Intelligence</title>
         <meta name="description" content="AI-powered multi-tool financial agent" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Geist+Mono:wght@300;400;500&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
@@ -521,6 +523,30 @@ export default function Home() {
         .send-btn:hover:not(:disabled) { background: #235c41 !important; transform: scale(1.05); }
         .send-btn:active:not(:disabled) { transform: scale(0.97) !important; }
         .retry-btn:hover { background: var(--amber-light) !important; }
+        /* ── Mobile ── */
+        .hamburger { display: none; align-items: center; justify-content: center; background: transparent; border: 1px solid var(--border2); border-radius: 6px; width: 32px; height: 32px; cursor: pointer; flex-shrink: 0; color: var(--text2); }
+        .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 150; }
+        .tools-badge { display: flex; }
+        .header-subtitle { display: inline; }
+        .input-hint { display: flex; }
+        @media (max-width: 640px) {
+          .hamburger { display: flex !important; }
+          .tools-badge { display: none !important; }
+          .header-subtitle { display: none !important; }
+          .input-hint { display: none !important; }
+          .sidebar {
+            position: fixed !important; left: -240px !important; top: 0 !important; bottom: 0 !important;
+            z-index: 200 !important; transition: left 0.25s ease !important;
+            box-shadow: none !important; width: 220px !important;
+          }
+          .sidebar.sidebar-open { left: 0 !important; box-shadow: 4px 0 24px rgba(0,0,0,0.18) !important; }
+          .sidebar-backdrop.sidebar-open { display: block !important; }
+          .chat-messages { padding: 0 16px !important; }
+          .input-area { padding: 12px 16px 16px !important; }
+          .welcome-grid { grid-template-columns: repeat(2, 1fr) !important; }
+          .welcome-tagline { margin-bottom: 28px !important; }
+          .enter-btn { width: 100% !important; justify-content: center !important; }
+        }
         /* ── Welcome screen ── */
         @keyframes welcomeIn { from { opacity:0; } to { opacity:1; } }
         @keyframes welcomeOut { from { opacity:1; transform:scale(1); } to { opacity:0; transform:scale(1.04); } }
@@ -565,16 +591,19 @@ export default function Home() {
       <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
 
         {/* Header */}
-        <header style={{ background: "var(--surface)", borderBottom: "1px solid var(--border)", padding: "0 24px", height: 56, display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0, boxShadow: "var(--shadow)", zIndex: 10 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <header style={{ background: "var(--surface)", borderBottom: "1px solid var(--border)", padding: "0 16px", height: 56, display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0, boxShadow: "var(--shadow)", zIndex: 10 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <button className="hamburger" onClick={() => setSidebarOpen(o => !o)} aria-label="Toggle history">
+              <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M1.5 3.5h12M1.5 7.5h12M1.5 11.5h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
+            </button>
             <div style={{ width: 30, height: 30, background: "var(--accent)", borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Lora, serif", fontWeight: 600, fontSize: 13, color: "white" }}>F</div>
             <div>
               <span style={{ fontFamily: "Lora, serif", fontWeight: 600, fontSize: 16, color: "var(--text)", letterSpacing: "-0.4px" }}>FinAgent</span>
-              <span style={{ fontFamily: "Instrument Sans, sans-serif", fontSize: 10.5, color: "var(--muted)", marginLeft: 4 }}>/ financial intelligence</span>
+              <span className="header-subtitle" style={{ fontFamily: "Instrument Sans, sans-serif", fontSize: 10.5, color: "var(--muted)", marginLeft: 4 }}>/ financial intelligence</span>
             </div>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 5, background: "var(--accent-light)", border: "1px solid #c3e6d4", borderRadius: 20, padding: "4px 10px", fontSize: 11, color: "var(--accent)", fontWeight: 500 }}>
+            <div className="tools-badge" style={{ alignItems: "center", gap: 5, background: "var(--accent-light)", border: "1px solid #c3e6d4", borderRadius: 20, padding: "4px 10px", fontSize: 11, color: "var(--accent)", fontWeight: 500 }}>
               <div style={{ width: 6, height: 6, background: "var(--accent-mid)", borderRadius: "50%", animation: "pulse 2.5s ease infinite" }} />
               6 tools active
             </div>
@@ -597,8 +626,11 @@ export default function Home() {
 
         <div style={{ flex: 1, display: "flex", overflow: "hidden" }}>
 
+          {/* Sidebar backdrop (mobile) */}
+          <div className={`sidebar-backdrop${sidebarOpen ? " sidebar-open" : ""}`} onClick={() => setSidebarOpen(false)} />
+
           {/* Sidebar */}
-          <aside style={{ width: 220, background: "var(--surface)", borderRight: "1px solid var(--border)", display: "flex", flexDirection: "column", flexShrink: 0, overflow: "hidden" }}>
+          <aside className={`sidebar${sidebarOpen ? " sidebar-open" : ""}`} style={{ width: 220, background: "var(--surface)", borderRight: "1px solid var(--border)", display: "flex", flexDirection: "column", flexShrink: 0, overflow: "hidden" }}>
             <div style={{ padding: "14px 16px 10px", borderBottom: "1px solid var(--border)" }}>
               <div style={{ fontSize: 10.5, fontWeight: 600, color: "var(--muted)", letterSpacing: "0.8px", textTransform: "uppercase" }}>History</div>
             </div>
@@ -606,7 +638,7 @@ export default function Home() {
               {sessions.length === 0 ? (
                 <div style={{ padding: "20px 16px", textAlign: "center", color: "var(--muted2)", fontSize: 12, lineHeight: 1.5 }}>No conversations yet.<br />Start one below.</div>
               ) : sessions.map(s => (
-                <div key={s.id} className="session-item" onClick={() => setActiveId(s.id)} style={{ padding: "8px 10px", borderRadius: 6, cursor: "pointer", marginBottom: 2, background: s.id === activeId ? "var(--accent-light)" : "transparent", transition: "background 0.12s" }}>
+                <div key={s.id} className="session-item" onClick={() => { setActiveId(s.id); setSidebarOpen(false); }} style={{ padding: "8px 10px", borderRadius: 6, cursor: "pointer", marginBottom: 2, background: s.id === activeId ? "var(--accent-light)" : "transparent", transition: "background 0.12s" }}>
                   <div style={{ fontSize: 12, color: s.id === activeId ? "var(--accent)" : "var(--text2)", fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", lineHeight: 1.3 }}>{s.title}</div>
                   <div style={{ fontFamily: "var(--mono)", fontSize: 10, color: "var(--muted2)", marginTop: 2 }}>{s.apiMessages.filter(m => m.role === "user").length} msg{s.apiMessages.filter(m => m.role === "user").length !== 1 ? "s" : ""}</div>
                 </div>
@@ -617,7 +649,7 @@ export default function Home() {
           {/* Chat area */}
           <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: "var(--bg)" }}>
             <div style={{ flex: 1, overflowY: "auto", padding: "28px 0" }}>
-              <div style={{ maxWidth: 700, margin: "0 auto", padding: "0 24px", display: "flex", flexDirection: "column", gap: 22 }}>
+              <div className="chat-messages" style={{ maxWidth: 700, margin: "0 auto", padding: "0 24px", display: "flex", flexDirection: "column", gap: 22 }}>
 
                 {(!activeSession || activeSession.displayMessages.length === 0) ? (
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: 380, textAlign: "center", padding: "40px 0" }}>
@@ -641,7 +673,7 @@ export default function Home() {
             </div>
 
             {/* Input */}
-            <div style={{ padding: "16px 24px 20px", background: "var(--bg)", borderTop: "1px solid var(--border)", flexShrink: 0 }}>
+            <div className="input-area" style={{ padding: "16px 24px 20px", background: "var(--bg)", borderTop: "1px solid var(--border)", flexShrink: 0 }}>
               <div style={{ maxWidth: 700, margin: "0 auto" }}>
                 <div style={{ background: "var(--surface)", border: `1.5px solid ${input ? "var(--accent-mid)" : "var(--border2)"}`, borderRadius: 12, boxShadow: "var(--shadow-md)", transition: "border-color 0.18s, box-shadow 0.18s", overflow: "hidden" }}>
                   <div style={{ display: "flex", alignItems: "flex-end" }}>
@@ -659,7 +691,7 @@ export default function Home() {
                     </button>
                   </div>
                 </div>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 8, padding: "0 2px" }}>
+                <div className="input-hint" style={{ alignItems: "center", justifyContent: "space-between", marginTop: 8, padding: "0 2px" }}>
                   <span style={{ fontSize: 10.5, color: "var(--muted2)" }}>Agent selects tools automatically · follow-up questions supported</span>
                   <span style={{ fontFamily: "var(--mono)", fontSize: 10, color: "var(--muted2)", background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: 3, padding: "1px 5px" }}>↵ send</span>
                 </div>
