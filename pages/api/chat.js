@@ -19,6 +19,8 @@ export default async function handler(req, res) {
     res.status(200).json(response);
   } catch (err) {
     console.error("Anthropic error:", err);
-    res.status(500).json({ error: err.message });
+    const status = err.status || 500;
+    const message = err.error?.error?.message || err.error?.message || err.message;
+    res.status(status).json({ error: message });
   }
 }

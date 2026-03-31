@@ -219,8 +219,105 @@ function MessageList({ messages, onRetry }) {
   );
 }
 
+// ─── Welcome Screen ───────────────────────────────────────────────────────────
+function WelcomeScreen({ onEnter }) {
+  const [leaving, setLeaving] = useState(false);
+
+  function handleEnter() {
+    setLeaving(true);
+    setTimeout(onEnter, 600);
+  }
+
+  const features = [
+    { icon: "⟳", label: "FX Convert", desc: "Live currency conversion across 6 currencies" },
+    { icon: "◈", label: "Loan Calculator", desc: "Monthly repayments, interest & total payable" },
+    { icon: "◎", label: "Risk Scorer", desc: "Lending risk score with DTI analysis" },
+    { icon: "◇", label: "Credit Eval", desc: "Creditworthiness grading and recommendations" },
+    { icon: "◑", label: "Market Data", desc: "NGX, crypto & bond market snapshots" },
+    { icon: "◆", label: "Compound Growth", desc: "Investment growth projections over time" },
+  ];
+
+  return (
+    <div className={leaving ? "welcome-leave" : ""} style={{
+      position: "fixed", inset: 0, zIndex: 1000,
+      background: "var(--bg)",
+      display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+      padding: "40px 24px",
+      overflow: "hidden",
+    }}>
+      {/* Ambient orbs */}
+      <div className="orb orb-1" />
+      <div className="orb orb-2" />
+      <div className="orb orb-3" />
+
+      <div style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", alignItems: "center", maxWidth: 560, width: "100%", textAlign: "center" }}>
+
+        {/* Logo mark */}
+        <div className="logo-mark" style={{ marginBottom: 28 }}>
+          <div style={{ width: 60, height: 60, background: "var(--accent)", borderRadius: 16, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Lora, serif", fontWeight: 600, fontSize: 26, color: "white", boxShadow: "0 8px 32px rgba(45,106,79,0.28), 0 2px 8px rgba(45,106,79,0.15)" }}>F</div>
+        </div>
+
+        {/* Title */}
+        <div className="welcome-title" style={{ fontFamily: "Lora, serif", fontWeight: 600, fontSize: "clamp(36px, 7vw, 52px)", color: "var(--text)", letterSpacing: "-1.5px", lineHeight: 1.1, marginBottom: 14 }}>
+          FinAgent
+        </div>
+
+        {/* Tagline */}
+        <div className="welcome-tagline" style={{ fontFamily: "Instrument Sans, sans-serif", fontSize: "clamp(14px, 2vw, 17px)", color: "var(--muted)", lineHeight: 1.6, marginBottom: 44, maxWidth: 420 }}>
+          Your AI-powered financial intelligence layer — multi-tool, multi-step, built for Africa and beyond.
+        </div>
+
+        {/* Feature grid */}
+        <div className="welcome-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, width: "100%", marginBottom: 44 }}>
+          {features.map((f, i) => (
+            <div key={f.label} className="feature-card" style={{ animationDelay: `${0.1 + i * 0.07}s` }}>
+              <div style={{ fontFamily: "Geist Mono, monospace", fontSize: 16, color: "var(--accent)", marginBottom: 6 }}>{f.icon}</div>
+              <div style={{ fontFamily: "Instrument Sans, sans-serif", fontWeight: 600, fontSize: 11.5, color: "var(--text)", marginBottom: 3 }}>{f.label}</div>
+              <div style={{ fontFamily: "Instrument Sans, sans-serif", fontSize: 10.5, color: "var(--muted)", lineHeight: 1.4 }}>{f.desc}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* CTA */}
+        <button className="enter-btn welcome-cta" onClick={handleEnter} style={{
+          display: "inline-flex", alignItems: "center", gap: 10,
+          background: "var(--accent)", color: "white",
+          border: "none", borderRadius: 10,
+          padding: "14px 32px",
+          fontFamily: "Instrument Sans, sans-serif", fontWeight: 600, fontSize: 15,
+          cursor: "pointer", letterSpacing: "-0.2px",
+          boxShadow: "0 4px 20px rgba(45,106,79,0.3), 0 1px 4px rgba(0,0,0,0.1)",
+          transition: "all 0.2s",
+          marginBottom: 32,
+        }}>
+          Start analysing
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
+
+        {/* Creator credit */}
+        <div className="welcome-credit" style={{ fontFamily: "Instrument Sans, sans-serif", fontSize: 12, color: "var(--muted2)", display: "flex", alignItems: "center", gap: 6 }}>
+          <span>Built by</span>
+          <a href="https://honournosakhare.com" target="_blank" rel="noopener noreferrer" style={{
+            color: "var(--muted)", textDecoration: "none", fontWeight: 500,
+            borderBottom: "1px solid var(--border2)", paddingBottom: "1px",
+            transition: "color 0.15s, border-color 0.15s",
+          }}
+            onMouseEnter={e => { e.currentTarget.style.color = "var(--accent)"; e.currentTarget.style.borderColor = "var(--accent)"; }}
+            onMouseLeave={e => { e.currentTarget.style.color = "var(--muted)"; e.currentTarget.style.borderColor = "var(--border2)"; }}
+          >
+            Honour Nosakhare
+          </a>
+          <span style={{ color: "var(--border2)" }}>·</span>
+          <span style={{ fontFamily: "Geist Mono, monospace", fontSize: 10.5, color: "var(--muted2)" }}>v1.0</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── Main component ───────────────────────────────────────────────────────────
 export default function Home() {
+  const [showWelcome, setShowWelcome] = useState(true);
   const [sessions, setSessions] = useState([]);
   const [activeId, setActiveId] = useState(null);
   const [input, setInput] = useState("");
@@ -394,7 +491,7 @@ export default function Home() {
         <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Geist+Mono:wght@300;400;500&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
       </Head>
 
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         :root {
           --bg: #f7f5f2; --bg2: #f0ede8;
           --surface: #ffffff; --surface2: #faf9f7;
@@ -424,7 +521,46 @@ export default function Home() {
         .send-btn:hover:not(:disabled) { background: #235c41 !important; transform: scale(1.05); }
         .send-btn:active:not(:disabled) { transform: scale(0.97) !important; }
         .retry-btn:hover { background: var(--amber-light) !important; }
-      `}</style>
+        /* ── Welcome screen ── */
+        @keyframes welcomeIn { from { opacity:0; } to { opacity:1; } }
+        @keyframes welcomeOut { from { opacity:1; transform:scale(1); } to { opacity:0; transform:scale(1.04); } }
+        @keyframes slideUp { from { opacity:0; transform:translateY(28px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes orbFloat { 0%,100% { transform:translateY(0) scale(1); } 50% { transform:translateY(-18px) scale(1.04); } }
+        .welcome-enter { animation: welcomeIn 0.6s ease forwards; }
+        .welcome-leave { animation: welcomeOut 0.55s cubic-bezier(0.4,0,0.2,1) forwards; }
+        .logo-mark { animation: slideUp 0.5s ease 0.05s both; }
+        .welcome-title { animation: slideUp 0.5s ease 0.12s both; }
+        .welcome-tagline { animation: slideUp 0.5s ease 0.2s both; }
+        .welcome-grid { animation: slideUp 0.5s ease 0.28s both; }
+        .welcome-cta { animation: slideUp 0.5s ease 0.4s both; }
+        .welcome-credit { animation: slideUp 0.5s ease 0.48s both; }
+        .feature-card {
+          animation: slideUp 0.4s ease both;
+          background: var(--surface);
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          padding: 14px 12px;
+          text-align: left;
+          transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+          box-shadow: var(--shadow);
+        }
+        .feature-card:hover { border-color: var(--accent-mid) !important; box-shadow: 0 4px 14px rgba(45,106,79,0.12) !important; }
+        .enter-btn:hover { background: #235c41 !important; box-shadow: 0 6px 28px rgba(45,106,79,0.38), 0 2px 8px rgba(0,0,0,0.1) !important; transform: translateY(-1px); }
+        .enter-btn:active { transform: scale(0.98) !important; }
+        .orb {
+          position: absolute;
+          border-radius: 50%;
+          filter: blur(90px);
+          pointer-events: none;
+          animation: orbFloat 8s ease-in-out infinite;
+        }
+        .orb-1 { width: 500px; height: 500px; background: rgba(45,106,79,0.09); top: -180px; right: -120px; animation-delay: 0s; }
+        .orb-2 { width: 380px; height: 380px; background: rgba(37,99,168,0.06); bottom: -100px; left: -80px; animation-delay: 3s; }
+        .orb-3 { width: 260px; height: 260px; background: rgba(180,83,9,0.05); top: 35%; left: 25%; animation-delay: 1.5s; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+      ` }} />
+
+      {showWelcome && <WelcomeScreen onEnter={() => setShowWelcome(false)} />}
 
       <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
 
@@ -535,12 +671,12 @@ export default function Home() {
 
       <Toast toasts={toasts} dismiss={dismissToast} />
 
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
         textarea::placeholder { color: var(--muted2); }
         @keyframes toastIn { from { opacity:0; transform:translateX(12px); } to { opacity:1; transform:translateX(0); } }
         .toast-in { animation: toastIn 0.2s ease; }
-      `}</style>
+      ` }} />
     </>
   );
 }
